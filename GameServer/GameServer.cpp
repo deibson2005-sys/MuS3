@@ -402,10 +402,10 @@ void RenderMenu(HWND hWnd) // OK
 	
 	HMENU hHelp = CreateMenu();
 	
-	AppendMenu(hMenu,MF_POPUP,(UINT_PTR)hHelp,"&Help");
-	AppendMenu(hHelp,MF_STRING,IDM_SSEMU,"MuOnline Web");
+	AppendMenu(hMenu,MF_POPUP,(UINT_PTR)hHelp,"&Creador MU");
+	AppendMenu(hHelp,MF_STRING,IDM_SSEMU,"Mu Esparta Web");
 	AppendMenu(hHelp,MF_SEPARATOR,0,0);
-	AppendMenu(hHelp,MF_STRING,IDM_ABOUT,"&About ...");
+	AppendMenu(hHelp,MF_STRING,IDM_ABOUT,"&Nosotros ...");
 
     SetMenu(hWnd,hMenu);
 }
@@ -926,7 +926,7 @@ LRESULT CALLBACK WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam) // 
 					DialogBox(hInst,(LPCTSTR)IDD_ABOUTBOX,hWnd,(DLGPROC)About);
 					break;
 				case IDM_SSEMU:
-					ShellExecute(0,0,"https://www.muonline.com",0,0,SW_SHOW);
+					ShellExecute(0,0,"https://www.creadormu.com",0,0,SW_SHOW);
 					break;
 				default:
 					return DefWindowProc(hWnd,message,wParam,lParam);

@@ -4,7 +4,7 @@
 
 #define _WIN32_WINNT _WIN32_WINNT_WINXP
 
-#define GAMESERVER_VERSION "[%s] MuOnline [S3 Ep 1 Kor] (%s) (Ver: 2.5.2)"
+#define GAMESERVER_VERSION "[%s] Mu Esparta [S3 Ep 1 Kor] (%s) (Ver: 1.0)"
 
 #ifndef GAMESERVER_EXTRA
 #define GAMESERVER_EXTRA 1

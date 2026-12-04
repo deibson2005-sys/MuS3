@@ -32,11 +32,13 @@
 #include "QuestObjective.h"
 #include <list>
 #include <string>
+#include <map>
 #include "JSProtocol.h"
 #include "ObjectManager.h"
 #include "OfflineMode.h"
 #include "Move.h"
 #include "CommandManager.h"
+#include "Protocol.h"
 #include "Gate.h"
 #include "ItemLevel.h"
 #include "ServerInfo.h"
@@ -58,6 +60,7 @@ CFakeOnline s_FakeOnline;
 std::vector<std::string> g_BotPhrasesGeneral;
 std::vector<std::string> g_BotPhrasesNear;
 std::vector<std::string> g_BotPhrasesInParty;
+std::map<int, std::vector<std::string>> g_BotPhrasesByMap;
 
 
 CFakeOnline::CFakeOnline() // OK
@@ -161,156 +164,156 @@ void CFakeOnline::LoadFakeData(char* path)
 	LogAdd(LOG_BLUE, "[FakeOnline] Load Data OK - Total bots: %d", this->m_Data.size());
 }
 
-// --- NUEVA FUNCI”N ---
+// --- NUEVA FUNCIN ---
 void CFakeOnline::InitializeBotPhrases()
 {
 	this->m_BotPhrases.clear();
-	this->m_BotPhrases.push_back("°Hola a todos!");
-	this->m_BotPhrases.push_back("°Que buen Server!");
-	this->m_BotPhrases.push_back("øAlguien para party?");
-	this->m_BotPhrases.push_back("Esa gente, øEn quÈ est·n?");
-	this->m_BotPhrases.push_back("°Vamos a Icarus al fondo!");
-	this->m_BotPhrases.push_back("øPueden crear guÌas en el foro?");
-	this->m_BotPhrases.push_back("øDe dÛnde son?");
-	this->m_BotPhrases.push_back("øNecesitan ayuda?");
-	this->m_BotPhrases.push_back("Solo aquÌ me relajo como cuando niÒo");
-	this->m_BotPhrases.push_back("Cuando sea 1er puesto harÈ PVP");
+	this->m_BotPhrases.push_back("Hola a todos!");
+	this->m_BotPhrases.push_back("Que buen Server!");
+	this->m_BotPhrases.push_back("Alguien para party?");
+	this->m_BotPhrases.push_back("Esa gente, En qu estn?");
+	this->m_BotPhrases.push_back("Vamos a Icarus al fondo!");
+	this->m_BotPhrases.push_back("Pueden crear guas en el foro?");
+	this->m_BotPhrases.push_back("De dnde son?");
+	this->m_BotPhrases.push_back("Necesitan ayuda?");
+	this->m_BotPhrases.push_back("Solo aqu me relajo como cuando nio");
+	this->m_BotPhrases.push_back("Cuando sea 1er puesto har PVP");
 	this->m_BotPhrases.push_back("Saludos people");
-	this->m_BotPhrases.push_back("øAlguien de Argentina?");
-	this->m_BotPhrases.push_back("øparty?");
-	this->m_BotPhrases.push_back("øCÛmo veo la hora de los eventos?");
-	this->m_BotPhrases.push_back("°Vamos a Kubera gente!");
-	this->m_BotPhrases.push_back("ReciÈn llegÛ del trabajo");
-	this->m_BotPhrases.push_back("Yo tambiÈn");
-	this->m_BotPhrases.push_back("øDÛnde caÈn joyas?");
+	this->m_BotPhrases.push_back("Alguien de Argentina?");
+	this->m_BotPhrases.push_back("party?");
+	this->m_BotPhrases.push_back("Cmo veo la hora de los eventos?");
+	this->m_BotPhrases.push_back("Vamos a Kubera gente!");
+	this->m_BotPhrases.push_back("Recin lleg del trabajo");
+	this->m_BotPhrases.push_back("Yo tambin");
+	this->m_BotPhrases.push_back("Dnde can joyas?");
 	this->m_BotPhrases.push_back("Hay buenos premios en los bosses");
-	this->m_BotPhrases.push_back("øEs fase beta?");
+	this->m_BotPhrases.push_back("Es fase beta?");
 	this->m_BotPhrases.push_back("Acepto party");
 	this->m_BotPhrases.push_back("Llegando de la chamba bateria");
-	this->m_BotPhrases.push_back("øTodos se conocen?");
-	this->m_BotPhrases.push_back("øDe quÈ mu vienen?");
+	this->m_BotPhrases.push_back("Todos se conocen?");
+	this->m_BotPhrases.push_back("De qu mu vienen?");
 	this->m_BotPhrases.push_back("Recuerdo jugar Mu Global");
 	this->m_BotPhrases.push_back("Cuando escucho el sonido de una joya me relajo");
-	this->m_BotPhrases.push_back("øDe quÈ parte?");
-	this->m_BotPhrases.push_back("øQuiÈn es el admin?");
+	this->m_BotPhrases.push_back("De qu parte?");
+	this->m_BotPhrases.push_back("Quin es el admin?");
 	this->m_BotPhrases.push_back("Algunos piensan que somos nerds jaja");
 	this->m_BotPhrases.push_back("A mi no me importa lo que otro piense");
-	this->m_BotPhrases.push_back("øVan a jugar GTA 6?");
-	this->m_BotPhrases.push_back("øCu·nto esta el set full de primer nivel?");
-	this->m_BotPhrases.push_back("Creo que el admin hace en vivo los S·bados");
-	this->m_BotPhrases.push_back("Me vacila el estilo cl·sico season 6 con mapas nuevos");
-	this->m_BotPhrases.push_back("Si, adem·s es full hd");
+	this->m_BotPhrases.push_back("Van a jugar GTA 6?");
+	this->m_BotPhrases.push_back("Cunto esta el set full de primer nivel?");
+	this->m_BotPhrases.push_back("Creo que el admin hace en vivo los Sbados");
+	this->m_BotPhrases.push_back("Me vacila el estilo clsico season 6 con mapas nuevos");
+	this->m_BotPhrases.push_back("Si, adems es full hd");
 	this->m_BotPhrases.push_back("Los pokemon mascota dan risa");
 	this->m_BotPhrases.push_back("Pika Pika, pika piii");
 	this->m_BotPhrases.push_back("jajaja");
 	this->m_BotPhrases.push_back("T_T");
 	this->m_BotPhrases.push_back("Amanecida");
-	this->m_BotPhrases.push_back("øCu·l es la tienda de este MU?");
-	this->m_BotPhrases.push_back("øCÛmo compra ropa full gentita?");
-	this->m_BotPhrases.push_back("A˙n no creo que dure este server pero esta bonito");
-	this->m_BotPhrases.push_back("øAlguna elf de energÌa?");
-	this->m_BotPhrases.push_back("Me falta a˙n subir de nivel");
-	this->m_BotPhrases.push_back("øCÛmo se hace el reset?");
-	this->m_BotPhrases.push_back("øCu·nto tiempo tiene el MU?");
-	this->m_BotPhrases.push_back("øSon Peruanos?");
+	this->m_BotPhrases.push_back("Cul es la tienda de este MU?");
+	this->m_BotPhrases.push_back("Cmo compra ropa full gentita?");
+	this->m_BotPhrases.push_back("An no creo que dure este server pero esta bonito");
+	this->m_BotPhrases.push_back("Alguna elf de energa?");
+	this->m_BotPhrases.push_back("Me falta an subir de nivel");
+	this->m_BotPhrases.push_back("Cmo se hace el reset?");
+	this->m_BotPhrases.push_back("Cunto tiempo tiene el MU?");
+	this->m_BotPhrases.push_back("Son Peruanos?");
 	this->m_BotPhrases.push_back("Osea, alucina broooo");
-	this->m_BotPhrases.push_back("Subo de nivel mientr·s trabajo");
-	this->m_BotPhrases.push_back("Creo que hay MÈxicanos y Uruguayos");
+	this->m_BotPhrases.push_back("Subo de nivel mientrs trabajo");
+	this->m_BotPhrases.push_back("Creo que hay Mxicanos y Uruguayos");
 	this->m_BotPhrases.push_back("No mames wey");
 	this->m_BotPhrases.push_back("No contaban con mi astucia");
 	this->m_BotPhrases.push_back("Por fin reset");
-	this->m_BotPhrases.push_back("øHay monturas creo?");
-	this->m_BotPhrases.push_back("øQuiÈn me regala una charmander?");
+	this->m_BotPhrases.push_back("Hay monturas creo?");
+	this->m_BotPhrases.push_back("Quin me regala una charmander?");
 	this->m_BotPhrases.push_back("Voy a decirle al admin que traiga a Saidoc");
 	this->m_BotPhrases.push_back("Ahahah");
 	this->m_BotPhrases.push_back("-_-");
 	this->m_BotPhrases.push_back("vieja escuela");
 	this->m_BotPhrases.push_back("Hablen en privado");
-	this->m_BotPhrases.push_back("øSummoner por ahÌ?");
+	this->m_BotPhrases.push_back("Summoner por ah?");
 	this->m_BotPhrases.push_back("Ven ps");
-	this->m_BotPhrases.push_back("jaja me confundÌ");
+	this->m_BotPhrases.push_back("jaja me confund");
 	this->m_BotPhrases.push_back("Usa el whisper ps gil");
 	this->m_BotPhrases.push_back("Sanazo");
 	this->m_BotPhrases.push_back("Habla pavo ranger");
-	this->m_BotPhrases.push_back("øY ese alucinado?");
+	this->m_BotPhrases.push_back("Y ese alucinado?");
 	this->m_BotPhrases.push_back("La gente viene a bajar su pepa");
 	this->m_BotPhrases.push_back("Mi gato no me deja de seguir");
 	this->m_BotPhrases.push_back("Viva Peter Castle");
-	this->m_BotPhrases.push_back("Nada de polÌtica aquÌ");
-	this->m_BotPhrases.push_back("Queremos un Alan GarcÌa 2");
+	this->m_BotPhrases.push_back("Nada de poltica aqu");
+	this->m_BotPhrases.push_back("Queremos un Alan Garca 2");
 	this->m_BotPhrases.push_back("Hablen de Mu ps");
 	this->m_BotPhrases.push_back("Mu antes fue un continente al frente del Callao");
 	this->m_BotPhrases.push_back("si escuche algo");
 	this->m_BotPhrases.push_back("me confundo al usar el whisper");
-	this->m_BotPhrases.push_back("Creo que donarÈ");
+	this->m_BotPhrases.push_back("Creo que donar");
 	this->m_BotPhrases.push_back("Salud");
 	this->m_BotPhrases.push_back("Estoy con unas heineken");
 	this->m_BotPhrases.push_back("Yo con Pilsen");
 	this->m_BotPhrases.push_back("Whisky ps");
-	this->m_BotPhrases.push_back("øDÛnde se sube m·s r·pido?");
-	this->m_BotPhrases.push_back("øSurco o Miraflores?");
+	this->m_BotPhrases.push_back("Dnde se sube ms rpido?");
+	this->m_BotPhrases.push_back("Surco o Miraflores?");
 	this->m_BotPhrases.push_back("En un toque voy al gym");
 	this->m_BotPhrases.push_back("En mi jato tengo un mini gimnasio");
-	this->m_BotPhrases.push_back("øQuiÈn creo este MU?");
+	this->m_BotPhrases.push_back("Quin creo este MU?");
 	this->m_BotPhrases.push_back("Me vacilan los monster en hd");
-	this->m_BotPhrases.push_back("TraerÈ a mi clan");
-	this->m_BotPhrases.push_back("øHacen cosplay?");
-	this->m_BotPhrases.push_back("Verdad, øVenden polos de MU?");
+	this->m_BotPhrases.push_back("Traer a mi clan");
+	this->m_BotPhrases.push_back("Hacen cosplay?");
+	this->m_BotPhrases.push_back("Verdad, Venden polos de MU?");
 	this->m_BotPhrases.push_back("Mi flaca me no deja jugar");
 	this->m_BotPhrases.push_back("Ando comiendo y jugando");
 	this->m_BotPhrases.push_back("Hagan en vivo ps");
 	this->m_BotPhrases.push_back("Quiero show");
-	this->m_BotPhrases.push_back("Me voy hacer un cafÈ");
+	this->m_BotPhrases.push_back("Me voy hacer un caf");
 	this->m_BotPhrases.push_back("cuenten algo ps");
 	this->m_BotPhrases.push_back("Dicen que el MU es de antes del dilivuo de Noe");
-	this->m_BotPhrases.push_back("øSer· que MU existio de verdad?");
+	this->m_BotPhrases.push_back("Ser que MU existio de verdad?");
 	this->m_BotPhrases.push_back("Elegancia de francia");
 	this->m_BotPhrases.push_back("Siempre papi nunca inpapi");
 	this->m_BotPhrases.push_back("lo bueno que hay gente no como otros");
 	this->m_BotPhrases.push_back("Otros mu tienen puros bots");
 	this->m_BotPhrases.push_back("Es que no saben mantener a su gente ps");
 	this->m_BotPhrases.push_back("si me di cuenta");
-	this->m_BotPhrases.push_back("si ps se aniÒan");
+	this->m_BotPhrases.push_back("si ps se anian");
 	this->m_BotPhrases.push_back("Habla ps ensalada");
 	this->m_BotPhrases.push_back("Che");
 	this->m_BotPhrases.push_back("Cabrito");
-	this->m_BotPhrases.push_back("Pronto me irÈ de viaje para relax");
-	this->m_BotPhrases.push_back("El s·bado la hago si o si");
+	this->m_BotPhrases.push_back("Pronto me ir de viaje para relax");
+	this->m_BotPhrases.push_back("El sbado la hago si o si");
 	this->m_BotPhrases.push_back("Buenos eventos");
 	this->m_BotPhrases.push_back("Che boludo");
 	this->m_BotPhrases.push_back("Se va a tomar su matecito");
-	this->m_BotPhrases.push_back("øAceptan mercadopago?");
+	this->m_BotPhrases.push_back("Aceptan mercadopago?");
 	this->m_BotPhrases.push_back("Vamos a otro mapa");
 	this->m_BotPhrases.push_back("Vamos a los mapas nuevos");
-	this->m_BotPhrases.push_back("øDÛnde hago master level?");
+	this->m_BotPhrases.push_back("Dnde hago master level?");
 	this->m_BotPhrases.push_back("De ley los recomiendo");
-	this->m_BotPhrases.push_back("DejarÈ de jugar el  otro mu");
-	this->m_BotPhrases.push_back("øAlguien para party con buff?");
+	this->m_BotPhrases.push_back("Dejar de jugar el  otro mu");
+	this->m_BotPhrases.push_back("Alguien para party con buff?");
 	this->m_BotPhrases.push_back("Quiero un pet");
-	this->m_BotPhrases.push_back("øDÛnde consigo las alas nuevas?");
-	this->m_BotPhrases.push_back("øQuÈ mapa recomiendan para nuevos?");
+	this->m_BotPhrases.push_back("Dnde consigo las alas nuevas?");
+	this->m_BotPhrases.push_back("Qu mapa recomiendan para nuevos?");
 	this->m_BotPhrases.push_back("Ayuda ps");
-	this->m_BotPhrases.push_back("øQuÈ asÌ estamos bro?");
+	this->m_BotPhrases.push_back("Qu as estamos bro?");
 	this->m_BotPhrases.push_back("Bro");
 	this->m_BotPhrases.push_back("Hermano ven");
 	this->m_BotPhrases.push_back("Ya tengo mi set full");
-	this->m_BotPhrases.push_back("Compre mi vip a 5 dÛlares mensual");
+	this->m_BotPhrases.push_back("Compre mi vip a 5 dlares mensual");
 	this->m_BotPhrases.push_back("Apoyen porque si pasa este MU");
 	this->m_BotPhrases.push_back("Mu aprobado");
-	this->m_BotPhrases.push_back("øAlguien tiene alguna anecdota en MU?");
+	this->m_BotPhrases.push_back("Alguien tiene alguna anecdota en MU?");
 	this->m_BotPhrases.push_back("Paraaaaaaaaaa che");
 	this->m_BotPhrases.push_back("San Isidro presente desde mi piscina");
-	this->m_BotPhrases.push_back("Ando en aviÛn");
+	this->m_BotPhrases.push_back("Ando en avin");
 	this->m_BotPhrases.push_back("Deben hacer este mu para celular");
 
 
 	// Puedes cambiar estas frases por las que prefieras
 }
-// --- FIN NUEVA FUNCI”N ---
+// --- FIN NUEVA FUNCIN ---
 
-// --- NUEVA FUNCI”N ---
+// --- NUEVA FUNCIN ---
 
-// --- FIN NUEVA FUNCI”N ---
+// --- FIN NUEVA FUNCIN ---
 void CFakeOnline::RestoreFakeOnline()
 {
 	LogAdd(LOG_BLACK, "[FakeOnline] ===== RestoreFakeOnline() STARTED =====");
@@ -2383,6 +2386,7 @@ void LoadBotPhrasesFromFile(const char* filename)
 	g_BotPhrasesGeneral.clear();
 	g_BotPhrasesNear.clear();
 	g_BotPhrasesInParty.clear();
+	g_BotPhrasesByMap.clear();
 
 	std::ifstream file(filename);
 	if (!file.is_open()) {
@@ -2392,17 +2396,29 @@ void LoadBotPhrasesFromFile(const char* filename)
 
 	std::string line;
 	int mode = 0;
+	int currentMap = -1;
 	const int MODE_GENERAL = 1;
 	const int MODE_NEAR = 2;
 	const int MODE_IN_PARTY = 3;
+	const int MODE_MAP = 4;
 
 	while (std::getline(file, line)) {
 		if (line.empty()) continue;
+		
+		// Remove \r if present
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+
 		if (line[0] == '#') {
-			if (line == "#GENERAL") mode = MODE_GENERAL;
-			else if (line == "#NEAR_REAL_PLAYER") mode = MODE_NEAR;
-			else if (line == "#IN_PARTY") mode = MODE_IN_PARTY;
-			else mode = 0;
+			if (line == "#GENERAL") { mode = MODE_GENERAL; currentMap = -1; }
+			else if (line == "#NEAR_REAL_PLAYER") { mode = MODE_NEAR; currentMap = -1; }
+			else if (line == "#IN_PARTY") { mode = MODE_IN_PARTY; currentMap = -1; }
+			else if (line.rfind("#MAP_", 0) == 0) {
+				mode = MODE_MAP;
+				try { currentMap = std::stoi(line.substr(5)); }
+				catch (...) { currentMap = -1; mode = 0; }
+			}
+			else { mode = 0; currentMap = -1; }
 			continue;
 		}
 
@@ -2416,12 +2432,17 @@ void LoadBotPhrasesFromFile(const char* filename)
 		case MODE_IN_PARTY:
 			g_BotPhrasesInParty.push_back(line);
 			break;
+		case MODE_MAP:
+			if (currentMap >= 0)
+				g_BotPhrasesByMap[currentMap].push_back(line);
+			break;
 		}
 	}
 
 	file.close();
-	LogAdd(LOG_BLUE, "[FakeOnline] Frases cargadas: General=%d, Cerca=%d, EnParty=%d",
-		g_BotPhrasesGeneral.size(), g_BotPhrasesNear.size(), g_BotPhrasesInParty.size());
+	LogAdd(LOG_BLUE, "[FakeOnline] Frases cargadas: General=%d, Cerca=%d, EnParty=%d, Mapas=%d",
+		g_BotPhrasesGeneral.size(), g_BotPhrasesNear.size(), g_BotPhrasesInParty.size(), (int)g_BotPhrasesByMap.size());
+}
 }
 
 std::string GetRandomBotPhrase(bool realPlayerNearby, bool inParty)
@@ -2446,21 +2467,101 @@ std::string GetRandomBotPhrase(bool realPlayerNearby, bool inParty)
 	return (*pSelectedList)[index];
 }
 
-// AttemptRandomBotComment - CLASS MEMBER METHOD (inside #if block)
+// AttemptRandomBotComment - melhorado (A at√© G)
 #if USE_FAKE_ONLINE == TRUE
-// CORREGIDA: AttemptRandomBotComment
+
+// ==================== BOT CHAT IMPROVEMENTS ====================
+// A: Evita frase repetida (√∫ltimas 4)
+// B: Chance maior quando tem player real perto
+// C: Suporte b√°sico a frases por mapa (#MAP_0, #MAP_1, etc no BotPhrases.txt)
+// D: Chance de Whisper para player real pr√≥ximo
+// F: Chance de fazer emote/a√ß√£o junto com a fala
+// G: Reduz chance quando servidor est√° cheio
+// ===============================================================
+
+static std::string g_LastBotPhrases[MAX_OBJECT][4];
+static int g_LastBotPhraseIndex[MAX_OBJECT] = {0};
+
+static bool WasPhraseUsedRecently(int aIndex, const std::string& phrase)
+{
+	for (int i = 0; i < 4; i++)
+	{
+		if (g_LastBotPhrases[aIndex][i] == phrase)
+			return true;
+	}
+	return false;
+}
+
+static void RememberPhrase(int aIndex, const std::string& phrase)
+{
+	int idx = g_LastBotPhraseIndex[aIndex] % 4;
+	g_LastBotPhrases[aIndex][idx] = phrase;
+	g_LastBotPhraseIndex[aIndex]++;
+}
+
+// Override / extend GetRandomBotPhrase to support map + avoid recent
+std::string GetRandomBotPhraseEx(int aIndex, int mapNumber, bool realPlayerNearby, bool inParty)
+{
+	const std::vector<std::string>* pSelectedList = nullptr;
+
+	// Prioridade: mapa espec√≠fico > party > near > general
+	auto it = g_BotPhrasesByMap.find(mapNumber);
+	if (it != g_BotPhrasesByMap.end() && !it->second.empty())
+	{
+		pSelectedList = &it->second;
+	}
+	else if (inParty && !g_BotPhrasesInParty.empty())
+	{
+		pSelectedList = &g_BotPhrasesInParty;
+	}
+	else if (realPlayerNearby && !g_BotPhrasesNear.empty())
+	{
+		pSelectedList = &g_BotPhrasesNear;
+	}
+	else if (!g_BotPhrasesGeneral.empty())
+	{
+		pSelectedList = &g_BotPhrasesGeneral;
+	}
+
+	if (pSelectedList == nullptr || pSelectedList->empty())
+		return "";
+
+	// Tenta achar uma frase que n√£o foi usada recentemente (at√© 8 tentativas)
+	for (int attempt = 0; attempt < 8; attempt++)
+	{
+		int index = rand() % pSelectedList->size();
+		const std::string& candidate = (*pSelectedList)[index];
+		if (!WasPhraseUsedRecently(aIndex, candidate))
+		{
+			RememberPhrase(aIndex, candidate);
+			return candidate;
+		}
+	}
+
+	// Se todas recentes, pega qualquer uma
+	int index = rand() % pSelectedList->size();
+	RememberPhrase(aIndex, (*pSelectedList)[index]);
+	return (*pSelectedList)[index];
+}
+
+// A√ß√µes poss√≠veis para os bots (F)
+static const BYTE g_BotActions[] = {
+	ACTION_GREETING1,	// 131
+	ACTION_GOODBYE1,	// 132
+	ACTION_CLAP1,		// 133
+	ACTION_SMILE1,		// 142
+	ACTION_CHEER1,		// 138
+	ACTION_SALUTE1,		// 147
+	ACTION_SIT1,		// 128
+	ACTION_GESTURE1		// 134
+};
+static const int g_BotActionsCount = sizeof(g_BotActions) / sizeof(g_BotActions[0]);
 
 void CFakeOnline::AttemptRandomBotComment(int aIndex)
 {
-
-	// Bounds check for aIndex
-
-
-
 	if (!OBJECT_RANGE(aIndex))
-
-
 		return;
+
 	LPOBJ lpObj = &gObj[aIndex];
 
 	if (lpObj->Connected != OBJECT_ONLINE || lpObj->Type != OBJECT_USER)
@@ -2470,41 +2571,98 @@ void CFakeOnline::AttemptRandomBotComment(int aIndex)
 	if (pBotData == nullptr)
 		return;
 
-	// Safety check for VpPlayer2
-
-
-
 	if (lpObj->VpPlayer2 == NULL)
-
-
 		return;
 
+	// Detecta player real pr√≥ximo + pega um alvo para whisper (D)
 	bool realPlayerNearby = false;
-	for (int i = 0; i < MAX_VIEWPORT; i++) {
+	int nearbyRealPlayerIndex = -1;
+
+	for (int i = 0; i < MAX_VIEWPORT; i++)
+	{
 		int idx = lpObj->VpPlayer2[i].index;
-		if (OBJMAX_RANGE(idx) && gObj[idx].Type == OBJECT_USER && gObj[idx].IsFakeOnline == 0) {
+		if (OBJMAX_RANGE(idx) && gObj[idx].Type == OBJECT_USER && gObj[idx].IsFakeOnline == 0)
+		{
 			realPlayerNearby = true;
-			break;
+			if (nearbyRealPlayerIndex == -1)
+				nearbyRealPlayerIndex = idx;
 		}
 	}
 
 	bool isInParty = (lpObj->PartyNumber >= 0);
-	const int COMMENT_COOLDOWN_MS = 120000;
-	int probability = isInParty ? 20 : 10;
 
-	if ((GetTickCount() - this->m_dwLastCommentTick[aIndex]) >= COMMENT_COOLDOWN_MS &&
-		(rand() % 100) < probability) {
-		std::string phrase = GetRandomBotPhrase(realPlayerNearby, isInParty);
+	// === G: Reduz chance quando servidor est√° cheio ===
+	// Base equilibrada: 10% sozinho / 20% party
+	int baseChance = isInParty ? 20 : 10;
 
-		if (!phrase.empty()) {
-			char msg[256];
-			strncpy_s(msg, phrase.c_str(), _TRUNCATE);
-			// FIX: Changed from CCommandManager.CommandPost to gCommandManager.CommandPost
-			gCommandManager->CommandPost(lpObj, msg);
-			this->m_dwLastCommentTick[aIndex] = GetTickCount();
-			}
-		}
+	// B: Aumenta se tem player real perto
+	if (realPlayerNearby)
+		baseChance += 8;
+
+	// G: Penalidade por popula√ß√£o
+	// 0-50 players = normal | 50-100 = -5 | 100-150 = -10 | 150+ = -15
+	if (gObjTotalUser > 150)
+		baseChance -= 15;
+	else if (gObjTotalUser > 100)
+		baseChance -= 10;
+	else if (gObjTotalUser > 50)
+		baseChance -= 5;
+
+	if (baseChance < 3)
+		baseChance = 3; // m√≠nimo
+
+	const int COMMENT_COOLDOWN_MS = 120000; // 2 minutos (equilibrado)
+
+	if ((GetTickCount() - this->m_dwLastCommentTick[aIndex]) < (DWORD)COMMENT_COOLDOWN_MS)
+		return;
+
+	if ((rand() % 100) >= baseChance)
+		return;
+
+	// Pega frase (A + C)
+	std::string phrase = GetRandomBotPhraseEx(aIndex, lpObj->Map, realPlayerNearby, isInParty);
+
+	if (phrase.empty())
+		return;
+
+	// === D: 18% de chance de Whisper em vez de chat p√∫blico ===
+	bool doWhisper = false;
+	if (nearbyRealPlayerIndex != -1 && (rand() % 100) < 18)
+	{
+		doWhisper = true;
 	}
 
-#endif
+	if (doWhisper)
+	{
+		// Whisper para o player real pr√≥ximo
+		GCChatWhisperSend(nearbyRealPlayerIndex, lpObj->Name, (char*)phrase.c_str());
+	}
+	else
+	{
+		// Chat normal (bolha)
+		PMSG_CHAT_SEND pMsg;
+		pMsg.header.set(0x00, sizeof(pMsg));
+
+		memcpy(pMsg.name, lpObj->Name, sizeof(pMsg.name));
+		memset(pMsg.message, 0, sizeof(pMsg.message));
+		strncpy_s(pMsg.message, phrase.c_str(), _TRUNCATE);
+
+		DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+		MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);
+
+		// Tamb√©m no /post
+		gCommandManager->CommandPost(lpObj, (char*)phrase.c_str());
+	}
+
+	// === F: 28% de chance de fazer uma a√ß√£o/emote ===
+	if ((rand() % 100) < 28)
+	{
+		BYTE action = g_BotActions[rand() % g_BotActionsCount];
+		GCActionSend(lpObj, action, aIndex, 0);
+	}
+
+	this->m_dwLastCommentTick[aIndex] = GetTickCount();
+}
+
+
 #endif

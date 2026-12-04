@@ -3,6 +3,7 @@
 #include <fstream>
 #include <vector>
 #include <string>
+#include <map>
 
 #if USE_FAKE_ONLINE == TRUE
 
@@ -75,6 +76,7 @@ private:
 extern std::vector<std::string> g_BotPhrasesGeneral;
 extern std::vector<std::string> g_BotPhrasesNear;
 extern std::vector<std::string> g_BotPhrasesInParty;
+extern std::map<int, std::vector<std::string>> g_BotPhrasesByMap;
 
 extern CFakeOnline s_FakeOnline;
 

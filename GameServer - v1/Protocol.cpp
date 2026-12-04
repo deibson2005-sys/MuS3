@@ -659,6 +659,9 @@ void CGChatRecv(PMSG_CHAT_RECV* lpMsg,int aIndex) // OK
 	{
 		DataSend(aIndex,(BYTE*)&pMsg,pMsg.header.size);
 		MsgSendV2(lpObj,(BYTE*)&pMsg,pMsg.header.size);
+
+		// FakeOnline: grava chat de player real para bots reagirem
+		FakeOnline_RecordPlayerChat(aIndex, lpMsg->message);
 	}
 }
 

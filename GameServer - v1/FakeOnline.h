@@ -60,6 +60,8 @@ public:
 	bool CheckRequireUseSkill(LPOBJ lpObj, int SkillID, int TargetID);
 	void GuiYCParty(int aIndex, int bIndex);
 	void InitializeBotPhrases();
+	void RecordPlayerChat(int aIndex, const char* message);
+	bool TryReactToRecentChat(int aIndex);
 
 public:
 	std::map<std::string, OFFEXP_DATA> m_Data;
@@ -79,6 +81,9 @@ extern std::vector<std::string> g_BotPhrasesInParty;
 extern std::map<int, std::vector<std::string>> g_BotPhrasesByMap;
 
 extern CFakeOnline s_FakeOnline;
+
+// Função C para ser chamada do Protocol.cpp
+void FakeOnline_RecordPlayerChat(int aIndex, const char* message);
 
 // Helper functions (not class members)
 void LoadBotPhrasesFromFile(const char* filename);

@@ -32,6 +32,7 @@
 #include "QuestObjective.h"
 #include <list>
 #include <string>
+#include <ctype.h>
 #include <map>
 #include "JSProtocol.h"
 #include "ObjectManager.h"
@@ -2470,6 +2471,220 @@ std::string GetRandomBotPhrase(bool realPlayerNearby, bool inParty)
 // AttemptRandomBotComment - melhorado (A até G)
 #if USE_FAKE_ONLINE == TRUE
 
+
+static const BYTE g_BotActions[] = {
+	ACTION_GREETING1,	// 131
+	ACTION_GOODBYE1,	// 132
+	ACTION_CLAP1,		// 133
+	ACTION_SMILE1,		// 142
+	ACTION_CHEER1,		// 138
+	ACTION_SALUTE1,		// 147
+	ACTION_SIT1,		// 128
+	ACTION_GESTURE1		// 134
+};
+static const int g_BotActionsCount = sizeof(g_BotActions) / sizeof(g_BotActions[0]);
+
+// ==================== E: REAÇÃO A CHAT DE PLAYERS ====================
+
+struct RECENT_CHAT
+{
+	int aIndex;
+	int Map;
+	DWORD Tick;
+	char Name[11];
+	char Message[60];
+};
+
+static const int MAX_RECENT_CHATS = 20;
+static RECENT_CHAT g_RecentChats[MAX_RECENT_CHATS];
+static int g_RecentChatPos = 0;
+
+// Palavras-chave simples e respostas (pode expandir depois)
+struct CHAT_REACTION
+{
+	const char* keywords[6];   // até 6 palavras-chave (qualquer uma)
+	const char* replies[5];    // até 5 respostas possíveis
+};
+
+static CHAT_REACTION g_ChatReactions[] = {
+	// Saudações
+	{ {"oi", "ola", "olá", "eae", "eai", "salve"}, 
+	  {"eae!", "opa, blz?", "falae", "suave?", "oi!"} },
+
+	// Perguntas de farm / drop
+	{ {"drop", "farm", "dropou", "item", "rate"}, 
+	  {"to farmando tbm", "drop ta fraco hj", "boa sorte no farm", "vi um drop ali", "bora farmar"} },
+
+	// Party
+	{ {"party", "pt", "grupo", "vaga"}, 
+	  {"tem vaga?", "manda pt", "to em pt ja", "fecha pt ae", "partiu"} },
+
+	// Level / reset
+	{ {"level", "lvl", "reset", "rr"}, 
+	  {"to upando", "quase reset", "gg no up", "bom up", "força no reset"} },
+
+	// Help / ajuda
+	{ {"help", "ajuda", "socorro", "alguem", "alguém"}, 
+	  {"qual foi?", "precisa de ajuda?", "fala", "to aqui", "diz ae"} },
+
+	// Trade
+	{ {"trade", "vendo", "compro", "wts", "wtb"}, 
+	  {"manda trade", "quanto?", "tenho interesse", "depois vejo", "gg"} },
+
+	// GG / free
+	{ {"gg", "free", "nice", "top"}, 
+	  {"gg", "nice", "top mesmo", "haha", "boa"} },
+
+	// Afk / sumiu
+	{ {"afk", "sumiu", "cadê", "cade"}, 
+	  {"voltei", "to aqui", "foi nada", "kk", "opa"} },
+};
+
+static const int g_ChatReactionsCount = sizeof(g_ChatReactions) / sizeof(g_ChatReactions[0]);
+
+void CFakeOnline::RecordPlayerChat(int aIndex, const char* message)
+{
+	if (!OBJECT_RANGE(aIndex) || message == NULL || message[0] == 0)
+		return;
+
+	LPOBJ lpObj = &gObj[aIndex];
+
+	// Só grava chat de player REAL
+	if (lpObj->Type != OBJECT_USER || lpObj->IsFakeOnline != 0)
+		return;
+
+	// Ignora comandos e chats especiais
+	if (message[0] == '/' || message[0] == '~' || message[0] == '@' || message[0] == '!')
+		return;
+
+	RECENT_CHAT& slot = g_RecentChats[g_RecentChatPos % MAX_RECENT_CHATS];
+	slot.aIndex = aIndex;
+	slot.Map = lpObj->Map;
+	slot.Tick = GetTickCount();
+	strncpy_s(slot.Name, lpObj->Name, _TRUNCATE);
+	strncpy_s(slot.Message, message, _TRUNCATE);
+
+	g_RecentChatPos++;
+}
+
+// Função C exportada para Protocol.cpp
+void FakeOnline_RecordPlayerChat(int aIndex, const char* message)
+{
+#if USE_FAKE_ONLINE == TRUE
+	s_FakeOnline.RecordPlayerChat(aIndex, message);
+#endif
+}
+
+// Tenta reagir a uma mensagem recente no mesmo mapa
+bool CFakeOnline::TryReactToRecentChat(int aIndex)
+{
+	if (!OBJECT_RANGE(aIndex))
+		return false;
+
+	LPOBJ lpObj = &gObj[aIndex];
+	if (lpObj->Connected != OBJECT_ONLINE || lpObj->Type != OBJECT_USER)
+		return false;
+
+	const DWORD MAX_AGE_MS = 18000; // 18 segundos
+	DWORD now = GetTickCount();
+
+	// Procura a mensagem mais recente válida no mesmo mapa
+	RECENT_CHAT* best = nullptr;
+
+	for (int i = 0; i < MAX_RECENT_CHATS; i++)
+	{
+		RECENT_CHAT& chat = g_RecentChats[i];
+		if (chat.Message[0] == 0)
+			continue;
+		if (chat.Map != lpObj->Map)
+			continue;
+		if ((now - chat.Tick) > MAX_AGE_MS)
+			continue;
+		if (chat.aIndex == aIndex) // não reage à própria
+			continue;
+
+		// Prefere mensagens mais novas
+		if (best == nullptr || chat.Tick > best->Tick)
+			best = &chat;
+	}
+
+	if (best == nullptr)
+		return false;
+
+	// Converte mensagem para minúsculo para comparação
+	char lowerMsg[60] = {0};
+	strncpy_s(lowerMsg, best->Message, _TRUNCATE);
+	for (int i = 0; lowerMsg[i]; i++)
+		lowerMsg[i] = (char)tolower((unsigned char)lowerMsg[i]);
+
+	// Procura reação por palavra-chave
+	const char* chosenReply = nullptr;
+
+	for (int r = 0; r < g_ChatReactionsCount; r++)
+	{
+		bool matched = false;
+		for (int k = 0; k < 6; k++)
+		{
+			if (g_ChatReactions[r].keywords[k] == nullptr)
+				break;
+			if (strstr(lowerMsg, g_ChatReactions[r].keywords[k]) != nullptr)
+			{
+				matched = true;
+				break;
+			}
+		}
+
+		if (matched)
+		{
+			// Escolhe uma resposta aleatória válida
+			int valid = 0;
+			for (int p = 0; p < 5; p++)
+			{
+				if (g_ChatReactions[r].replies[p] != nullptr)
+					valid++;
+			}
+			if (valid > 0)
+			{
+				chosenReply = g_ChatReactions[r].replies[rand() % valid];
+				break;
+			}
+		}
+	}
+
+	// Se não achou palavra-chave, 35% de chance de responder genérico
+	if (chosenReply == nullptr)
+	{
+		if ((rand() % 100) >= 35)
+			return false;
+
+		static const char* genericReplies[] = {
+			"haha", "gg", "true", "real", "kk", "sim", "né", "pois é"
+		};
+		chosenReply = genericReplies[rand() % 8];
+	}
+
+	// Envia a resposta como chat normal (bolha)
+	PMSG_CHAT_SEND pMsg;
+	pMsg.header.set(0x00, sizeof(pMsg));
+	memcpy(pMsg.name, lpObj->Name, sizeof(pMsg.name));
+	memset(pMsg.message, 0, sizeof(pMsg.message));
+	strncpy_s(pMsg.message, chosenReply, _TRUNCATE);
+
+	DataSend(aIndex, (BYTE*)&pMsg, pMsg.header.size);
+	MsgSendV2(lpObj, (BYTE*)&pMsg, pMsg.header.size);
+
+	// Pequena chance de emote junto
+	if ((rand() % 100) < 40)
+	{
+		BYTE action = g_BotActions[rand() % g_BotActionsCount];
+		GCActionSend(lpObj, action, aIndex, 0);
+	}
+
+	this->m_dwLastCommentTick[aIndex] = GetTickCount();
+	return true;
+}
+
+
 // ==================== BOT CHAT IMPROVEMENTS ====================
 // A: Evita frase repetida (últimas 4)
 // B: Chance maior quando tem player real perto
@@ -2545,17 +2760,7 @@ std::string GetRandomBotPhraseEx(int aIndex, int mapNumber, bool realPlayerNearb
 }
 
 // Ações possíveis para os bots (F)
-static const BYTE g_BotActions[] = {
-	ACTION_GREETING1,	// 131
-	ACTION_GOODBYE1,	// 132
-	ACTION_CLAP1,		// 133
-	ACTION_SMILE1,		// 142
-	ACTION_CHEER1,		// 138
-	ACTION_SALUTE1,		// 147
-	ACTION_SIT1,		// 128
-	ACTION_GESTURE1		// 134
-};
-static const int g_BotActionsCount = sizeof(g_BotActions) / sizeof(g_BotActions[0]);
+// (g_BotActions moved up)
 
 void CFakeOnline::AttemptRandomBotComment(int aIndex)
 {
@@ -2615,6 +2820,14 @@ void CFakeOnline::AttemptRandomBotComment(int aIndex)
 
 	if ((GetTickCount() - this->m_dwLastCommentTick[aIndex]) < (DWORD)COMMENT_COOLDOWN_MS)
 		return;
+
+	// === E: Tenta reagir a chat recente primeiro (prioridade) ===
+	// 40% de chance de tentar reagir em vez de falar aleatório
+	if ((rand() % 100) < 40)
+	{
+		if (this->TryReactToRecentChat(aIndex))
+			return; // reagiu, não fala frase aleatória agora
+	}
 
 	if ((rand() % 100) >= baseChance)
 		return;
